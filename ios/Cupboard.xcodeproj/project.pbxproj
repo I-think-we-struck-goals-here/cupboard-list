@@ -1,0 +1,754 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0D3714BB8BF28D25066190A1 /* FilterBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18A4D2428EC984A4333AEBA8 /* FilterBar.swift */; };
+		101D13E5DC8D42A4897D2925 /* ConnectivityMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9CA56B9501966370A651F6B /* ConnectivityMonitor.swift */; };
+		16C75E48D7CC99CBCF0A138C /* FixtureCupboardAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFF64CAE5512902763E50D4D /* FixtureCupboardAPI.swift */; };
+		196D5B491577469F4E581A60 /* SyncDetailsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F23374FAAACD397989CCFA0 /* SyncDetailsView.swift */; };
+		309D04ED34D50D96844A9DD2 /* CupboardStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29A6694F32A307784E219E18 /* CupboardStore.swift */; };
+		4D6586DEB7038197E79097A5 /* PersistenceModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BB1EB2EC775864559378A11 /* PersistenceModels.swift */; };
+		501D3D4AF0C4A05C1131A240 /* ConflictReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC0E55F6CAB9A2C46893604D /* ConflictReviewView.swift */; };
+		631ADD8A7A5EE806D2BF56FF /* MealPlannerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07FDFF585F6837C0A33C2518 /* MealPlannerViewModel.swift */; };
+		67516DFB900667842310957C /* CupboardTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD8827C8BE413341AB1918D4 /* CupboardTheme.swift */; };
+		74E8125D9165DBE1C22F93D4 /* ItemEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 661E4E5A77E8B5BFA88B6CCC /* ItemEditorView.swift */; };
+		78463ABC2016D4632B15B4DC /* MealStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59CE173A9339669C78288DD1 /* MealStore.swift */; };
+		86349F16225C90B4A83741C8 /* QuantityFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30C80FD6503E0EC5DDA2C97 /* QuantityFormat.swift */; };
+		8D96F944A63CE424B6068311 /* CupboardUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C52C0DBDDB71DEC241566E19 /* CupboardUITests.swift */; };
+		8DCEC7BB2B6F72E16F3FD726 /* SyncEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB6C53306C34EC3005D2B6C9 /* SyncEngine.swift */; };
+		93A05552FD8D52559CD40FDE /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 693A347B4B20A941C288C033 /* Assets.xcassets */; };
+		9430FDE83C6F0F5B7C53CBAE /* CupboardRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96DEC1BBBE6B570B4F7EC50E /* CupboardRootView.swift */; };
+		A53C547C2AC9111B20E14A6C /* MealModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 804D6F343AF2CBA251427CC5 /* MealModels.swift */; };
+		B5D902AA52CD9B866E5E608A /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7E7D9E94658B3E822EBCC5 /* AppEnvironment.swift */; };
+		BA245552F9E1ADCB67FCA7DB /* CupboardItemRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = E63D58DAAD126AD8694C8933 /* CupboardItemRow.swift */; };
+		BF068685F7396B97304F848F /* CupboardViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75F6AD4829C766CA45D41F49 /* CupboardViewModel.swift */; };
+		C0EDB33C761E857380B14E77 /* MealAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54E771857ECBE081B3D89ED6 /* MealAPI.swift */; };
+		C76CC1F84718DCEB957B3930 /* MealPersistenceModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 822E9E7C2E108FE63CFC0F7B /* MealPersistenceModels.swift */; };
+		CBB77A98BA0EE887FBA06473 /* MealPlannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AFDC5D728827EC708C512C1 /* MealPlannerView.swift */; };
+		CDB108F2B88E1DD65FA4EA7C /* FixtureMealAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 034701D68B94519AA7242DB6 /* FixtureMealAPI.swift */; };
+		D28987C32DBADF82370BABE5 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = BAB92E44C0BCCF1859444340 /* PrivacyInfo.xcprivacy */; };
+		D422E585C7CDA04C9D01AFC3 /* MealSyncEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9DCB0DB056C88996AE8029D /* MealSyncEngine.swift */; };
+		D7F473CD5E9366D8545379EA /* CupboardApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22780A83E5BBADD4E1B58E3A /* CupboardApp.swift */; };
+		D8CA82C2622A45AA55551BBE /* CupboardAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FFF4F06DA7CD8B3D96F1D29 /* CupboardAPI.swift */; };
+		E7768B3695EA8F1EA37C434C /* ActivityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5250BD760EA7991F5853D2D2 /* ActivityView.swift */; };
+		EE3AB4BABC41BD9F12984C8F /* CupboardModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC394291B0CDD6BF6BA2E1B5 /* CupboardModels.swift */; };
+		F059D550AAFF5603F14BCDEC /* CupboardCoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9387DD34A378A33D7960D54C /* CupboardCoreTests.swift */; };
+		F0C43AA1CA0A92977D26548F /* SyncStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E09F478918EC9A8E2BAA3424 /* SyncStatusView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		5AFA10AB6090AA29E8F7654B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3192ACBD26208BF02C2FA7A6 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A4C6635F0F4136694C2F7ADE;
+			remoteInfo = Cupboard;
+		};
+		A6F2B7A8377DFC0CBDE1488D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3192ACBD26208BF02C2FA7A6 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A4C6635F0F4136694C2F7ADE;
+			remoteInfo = Cupboard;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		034701D68B94519AA7242DB6 /* FixtureMealAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FixtureMealAPI.swift; sourceTree = "<group>"; };
+		07FDFF585F6837C0A33C2518 /* MealPlannerViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealPlannerViewModel.swift; sourceTree = "<group>"; };
+		0CCC15084808AC1512C73B85 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		0F23374FAAACD397989CCFA0 /* SyncDetailsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncDetailsView.swift; sourceTree = "<group>"; };
+		18A4D2428EC984A4333AEBA8 /* FilterBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilterBar.swift; sourceTree = "<group>"; };
+		22780A83E5BBADD4E1B58E3A /* CupboardApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CupboardApp.swift; sourceTree = "<group>"; };
+		29A6694F32A307784E219E18 /* CupboardStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CupboardStore.swift; sourceTree = "<group>"; };
+		5250BD760EA7991F5853D2D2 /* ActivityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityView.swift; sourceTree = "<group>"; };
+		54E771857ECBE081B3D89ED6 /* MealAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealAPI.swift; sourceTree = "<group>"; };
+		59CE173A9339669C78288DD1 /* MealStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealStore.swift; sourceTree = "<group>"; };
+		5A7E7D9E94658B3E822EBCC5 /* AppEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppEnvironment.swift; sourceTree = "<group>"; };
+		5B925FE5EB539A190934F71C /* Cupboard.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Cupboard.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5BB1EB2EC775864559378A11 /* PersistenceModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersistenceModels.swift; sourceTree = "<group>"; };
+		5C4614EC5F4647354DB71EE0 /* CupboardUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CupboardUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		5FFF4F06DA7CD8B3D96F1D29 /* CupboardAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CupboardAPI.swift; sourceTree = "<group>"; };
+		661E4E5A77E8B5BFA88B6CCC /* ItemEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemEditorView.swift; sourceTree = "<group>"; };
+		693A347B4B20A941C288C033 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		75F6AD4829C766CA45D41F49 /* CupboardViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CupboardViewModel.swift; sourceTree = "<group>"; };
+		7AFDC5D728827EC708C512C1 /* MealPlannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealPlannerView.swift; sourceTree = "<group>"; };
+		804D6F343AF2CBA251427CC5 /* MealModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealModels.swift; sourceTree = "<group>"; };
+		822E9E7C2E108FE63CFC0F7B /* MealPersistenceModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealPersistenceModels.swift; sourceTree = "<group>"; };
+		9387DD34A378A33D7960D54C /* CupboardCoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CupboardCoreTests.swift; sourceTree = "<group>"; };
+		96DEC1BBBE6B570B4F7EC50E /* CupboardRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CupboardRootView.swift; sourceTree = "<group>"; };
+		A9CA56B9501966370A651F6B /* ConnectivityMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectivityMonitor.swift; sourceTree = "<group>"; };
+		AB6C53306C34EC3005D2B6C9 /* SyncEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncEngine.swift; sourceTree = "<group>"; };
+		BAB92E44C0BCCF1859444340 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		C52C0DBDDB71DEC241566E19 /* CupboardUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CupboardUITests.swift; sourceTree = "<group>"; };
+		DD8827C8BE413341AB1918D4 /* CupboardTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CupboardTheme.swift; sourceTree = "<group>"; };
+		E09F478918EC9A8E2BAA3424 /* SyncStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncStatusView.swift; sourceTree = "<group>"; };
+		E63D58DAAD126AD8694C8933 /* CupboardItemRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CupboardItemRow.swift; sourceTree = "<group>"; };
+		EC0E55F6CAB9A2C46893604D /* ConflictReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConflictReviewView.swift; sourceTree = "<group>"; };
+		EFF64CAE5512902763E50D4D /* FixtureCupboardAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FixtureCupboardAPI.swift; sourceTree = "<group>"; };
+		F30C80FD6503E0EC5DDA2C97 /* QuantityFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuantityFormat.swift; sourceTree = "<group>"; };
+		F9DCB0DB056C88996AE8029D /* MealSyncEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealSyncEngine.swift; sourceTree = "<group>"; };
+		FA10E9ABF0FF4CED58D5E5E4 /* CupboardTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CupboardTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		FC394291B0CDD6BF6BA2E1B5 /* CupboardModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CupboardModels.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		001FDF088A84275504076907 /* Activity */ = {
+			isa = PBXGroup;
+			children = (
+				5250BD760EA7991F5853D2D2 /* ActivityView.swift */,
+			);
+			path = Activity;
+			sourceTree = "<group>";
+		};
+		02B1F3559AE92280146C59F7 /* Cupboard */ = {
+			isa = PBXGroup;
+			children = (
+				B815DB75C5C330397424442E /* App */,
+				1AD9E321F17E4C41F553A649 /* Data */,
+				7E5564F813118DEFE5AD855D /* DesignSystem */,
+				E03FD641949DAEBA9D04D833 /* Domain */,
+				BE68E0769654F78E7AE5D34E /* Features */,
+				61AE91B15618175F6A1D9464 /* Resources */,
+				E81FAF731473B51BF5EE4D07 /* Sync */,
+			);
+			path = Cupboard;
+			sourceTree = "<group>";
+		};
+		0B1AE65080B8B24706A2F6A6 /* CupboardTests */ = {
+			isa = PBXGroup;
+			children = (
+				9387DD34A378A33D7960D54C /* CupboardCoreTests.swift */,
+			);
+			path = CupboardTests;
+			sourceTree = "<group>";
+		};
+		15351D0C58678A8E459DC474 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				5B925FE5EB539A190934F71C /* Cupboard.app */,
+				FA10E9ABF0FF4CED58D5E5E4 /* CupboardTests.xctest */,
+				5C4614EC5F4647354DB71EE0 /* CupboardUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		1AD9E321F17E4C41F553A649 /* Data */ = {
+			isa = PBXGroup;
+			children = (
+				7E24CE3C940DC26D377595C8 /* Local */,
+				8214C5D4E13AE4C5C7D2CC2F /* Remote */,
+			);
+			path = Data;
+			sourceTree = "<group>";
+		};
+		2DABD52F219DE3514BFA3371 /* ItemEditor */ = {
+			isa = PBXGroup;
+			children = (
+				661E4E5A77E8B5BFA88B6CCC /* ItemEditorView.swift */,
+			);
+			path = ItemEditor;
+			sourceTree = "<group>";
+		};
+		61AE91B15618175F6A1D9464 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				693A347B4B20A941C288C033 /* Assets.xcassets */,
+				0CCC15084808AC1512C73B85 /* Info.plist */,
+				BAB92E44C0BCCF1859444340 /* PrivacyInfo.xcprivacy */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		7E24CE3C940DC26D377595C8 /* Local */ = {
+			isa = PBXGroup;
+			children = (
+				29A6694F32A307784E219E18 /* CupboardStore.swift */,
+				822E9E7C2E108FE63CFC0F7B /* MealPersistenceModels.swift */,
+				59CE173A9339669C78288DD1 /* MealStore.swift */,
+				5BB1EB2EC775864559378A11 /* PersistenceModels.swift */,
+			);
+			path = Local;
+			sourceTree = "<group>";
+		};
+		7E5564F813118DEFE5AD855D /* DesignSystem */ = {
+			isa = PBXGroup;
+			children = (
+				DD8827C8BE413341AB1918D4 /* CupboardTheme.swift */,
+			);
+			path = DesignSystem;
+			sourceTree = "<group>";
+		};
+		80BA9A20AD7320F6F53D8ABA /* Sync */ = {
+			isa = PBXGroup;
+			children = (
+				0F23374FAAACD397989CCFA0 /* SyncDetailsView.swift */,
+				E09F478918EC9A8E2BAA3424 /* SyncStatusView.swift */,
+			);
+			path = Sync;
+			sourceTree = "<group>";
+		};
+		8214C5D4E13AE4C5C7D2CC2F /* Remote */ = {
+			isa = PBXGroup;
+			children = (
+				5FFF4F06DA7CD8B3D96F1D29 /* CupboardAPI.swift */,
+				EFF64CAE5512902763E50D4D /* FixtureCupboardAPI.swift */,
+				034701D68B94519AA7242DB6 /* FixtureMealAPI.swift */,
+				54E771857ECBE081B3D89ED6 /* MealAPI.swift */,
+			);
+			path = Remote;
+			sourceTree = "<group>";
+		};
+		86B1CEC189A1BFD5A1796E5D /* MealPlanner */ = {
+			isa = PBXGroup;
+			children = (
+				7AFDC5D728827EC708C512C1 /* MealPlannerView.swift */,
+			);
+			path = MealPlanner;
+			sourceTree = "<group>";
+		};
+		903EE2B35F34D24CF6DC88C6 = {
+			isa = PBXGroup;
+			children = (
+				02B1F3559AE92280146C59F7 /* Cupboard */,
+				0B1AE65080B8B24706A2F6A6 /* CupboardTests */,
+				CD71A996390C1D66AEB63577 /* CupboardUITests */,
+				15351D0C58678A8E459DC474 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		B815DB75C5C330397424442E /* App */ = {
+			isa = PBXGroup;
+			children = (
+				5A7E7D9E94658B3E822EBCC5 /* AppEnvironment.swift */,
+				22780A83E5BBADD4E1B58E3A /* CupboardApp.swift */,
+				75F6AD4829C766CA45D41F49 /* CupboardViewModel.swift */,
+				07FDFF585F6837C0A33C2518 /* MealPlannerViewModel.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		BE68E0769654F78E7AE5D34E /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				001FDF088A84275504076907 /* Activity */,
+				ED17EB7975A944C9CD204820 /* Conflicts */,
+				EC924E6018B4718E9435C982 /* CupboardList */,
+				2DABD52F219DE3514BFA3371 /* ItemEditor */,
+				86B1CEC189A1BFD5A1796E5D /* MealPlanner */,
+				80BA9A20AD7320F6F53D8ABA /* Sync */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		CD71A996390C1D66AEB63577 /* CupboardUITests */ = {
+			isa = PBXGroup;
+			children = (
+				C52C0DBDDB71DEC241566E19 /* CupboardUITests.swift */,
+			);
+			path = CupboardUITests;
+			sourceTree = "<group>";
+		};
+		E03FD641949DAEBA9D04D833 /* Domain */ = {
+			isa = PBXGroup;
+			children = (
+				FC394291B0CDD6BF6BA2E1B5 /* CupboardModels.swift */,
+				804D6F343AF2CBA251427CC5 /* MealModels.swift */,
+				F30C80FD6503E0EC5DDA2C97 /* QuantityFormat.swift */,
+			);
+			path = Domain;
+			sourceTree = "<group>";
+		};
+		E81FAF731473B51BF5EE4D07 /* Sync */ = {
+			isa = PBXGroup;
+			children = (
+				A9CA56B9501966370A651F6B /* ConnectivityMonitor.swift */,
+				F9DCB0DB056C88996AE8029D /* MealSyncEngine.swift */,
+				AB6C53306C34EC3005D2B6C9 /* SyncEngine.swift */,
+			);
+			path = Sync;
+			sourceTree = "<group>";
+		};
+		EC924E6018B4718E9435C982 /* CupboardList */ = {
+			isa = PBXGroup;
+			children = (
+				E63D58DAAD126AD8694C8933 /* CupboardItemRow.swift */,
+				96DEC1BBBE6B570B4F7EC50E /* CupboardRootView.swift */,
+				18A4D2428EC984A4333AEBA8 /* FilterBar.swift */,
+			);
+			path = CupboardList;
+			sourceTree = "<group>";
+		};
+		ED17EB7975A944C9CD204820 /* Conflicts */ = {
+			isa = PBXGroup;
+			children = (
+				EC0E55F6CAB9A2C46893604D /* ConflictReviewView.swift */,
+			);
+			path = Conflicts;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		12EE9237115A4F2E6D82CA6C /* CupboardTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3AAFF4FB8A2DD5E2C739B2B5 /* Build configuration list for PBXNativeTarget "CupboardTests" */;
+			buildPhases = (
+				9A192356836497B92974BC87 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				3D85498F305AD265F0639B9E /* PBXTargetDependency */,
+			);
+			name = CupboardTests;
+			packageProductDependencies = (
+			);
+			productName = CupboardTests;
+			productReference = FA10E9ABF0FF4CED58D5E5E4 /* CupboardTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		2F7B28EA01B3AD39EE6F0AFD /* CupboardUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 24DCEAF55C84285AE5C356F8 /* Build configuration list for PBXNativeTarget "CupboardUITests" */;
+			buildPhases = (
+				A7B80DF043DA47788C094F40 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E3E373848D7E8F5C97516132 /* PBXTargetDependency */,
+			);
+			name = CupboardUITests;
+			packageProductDependencies = (
+			);
+			productName = CupboardUITests;
+			productReference = 5C4614EC5F4647354DB71EE0 /* CupboardUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		A4C6635F0F4136694C2F7ADE /* Cupboard */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AE5AEDEBC3DB1250EA0D8588 /* Build configuration list for PBXNativeTarget "Cupboard" */;
+			buildPhases = (
+				4A083CB7643D6EDEEF6A6527 /* Sources */,
+				E35FB84D919F7C7F04E87DAA /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Cupboard;
+			packageProductDependencies = (
+			);
+			productName = Cupboard;
+			productReference = 5B925FE5EB539A190934F71C /* Cupboard.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		3192ACBD26208BF02C2FA7A6 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					12EE9237115A4F2E6D82CA6C = {
+						DevelopmentTeam = 2KTYK48W3M;
+						ProvisioningStyle = Automatic;
+					};
+					2F7B28EA01B3AD39EE6F0AFD = {
+						DevelopmentTeam = 2KTYK48W3M;
+						ProvisioningStyle = Automatic;
+						TestTargetID = A4C6635F0F4136694C2F7ADE;
+					};
+					A4C6635F0F4136694C2F7ADE = {
+						DevelopmentTeam = 2KTYK48W3M;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 257352F22E423D71B7AA4759 /* Build configuration list for PBXProject "Cupboard" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 903EE2B35F34D24CF6DC88C6;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 15351D0C58678A8E459DC474 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A4C6635F0F4136694C2F7ADE /* Cupboard */,
+				12EE9237115A4F2E6D82CA6C /* CupboardTests */,
+				2F7B28EA01B3AD39EE6F0AFD /* CupboardUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		E35FB84D919F7C7F04E87DAA /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				93A05552FD8D52559CD40FDE /* Assets.xcassets in Resources */,
+				D28987C32DBADF82370BABE5 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		4A083CB7643D6EDEEF6A6527 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E7768B3695EA8F1EA37C434C /* ActivityView.swift in Sources */,
+				B5D902AA52CD9B866E5E608A /* AppEnvironment.swift in Sources */,
+				501D3D4AF0C4A05C1131A240 /* ConflictReviewView.swift in Sources */,
+				101D13E5DC8D42A4897D2925 /* ConnectivityMonitor.swift in Sources */,
+				D8CA82C2622A45AA55551BBE /* CupboardAPI.swift in Sources */,
+				D7F473CD5E9366D8545379EA /* CupboardApp.swift in Sources */,
+				BA245552F9E1ADCB67FCA7DB /* CupboardItemRow.swift in Sources */,
+				EE3AB4BABC41BD9F12984C8F /* CupboardModels.swift in Sources */,
+				9430FDE83C6F0F5B7C53CBAE /* CupboardRootView.swift in Sources */,
+				309D04ED34D50D96844A9DD2 /* CupboardStore.swift in Sources */,
+				67516DFB900667842310957C /* CupboardTheme.swift in Sources */,
+				BF068685F7396B97304F848F /* CupboardViewModel.swift in Sources */,
+				0D3714BB8BF28D25066190A1 /* FilterBar.swift in Sources */,
+				16C75E48D7CC99CBCF0A138C /* FixtureCupboardAPI.swift in Sources */,
+				CDB108F2B88E1DD65FA4EA7C /* FixtureMealAPI.swift in Sources */,
+				74E8125D9165DBE1C22F93D4 /* ItemEditorView.swift in Sources */,
+				C0EDB33C761E857380B14E77 /* MealAPI.swift in Sources */,
+				A53C547C2AC9111B20E14A6C /* MealModels.swift in Sources */,
+				C76CC1F84718DCEB957B3930 /* MealPersistenceModels.swift in Sources */,
+				CBB77A98BA0EE887FBA06473 /* MealPlannerView.swift in Sources */,
+				631ADD8A7A5EE806D2BF56FF /* MealPlannerViewModel.swift in Sources */,
+				78463ABC2016D4632B15B4DC /* MealStore.swift in Sources */,
+				D422E585C7CDA04C9D01AFC3 /* MealSyncEngine.swift in Sources */,
+				4D6586DEB7038197E79097A5 /* PersistenceModels.swift in Sources */,
+				86349F16225C90B4A83741C8 /* QuantityFormat.swift in Sources */,
+				196D5B491577469F4E581A60 /* SyncDetailsView.swift in Sources */,
+				8DCEC7BB2B6F72E16F3FD726 /* SyncEngine.swift in Sources */,
+				F0C43AA1CA0A92977D26548F /* SyncStatusView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9A192356836497B92974BC87 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F059D550AAFF5603F14BCDEC /* CupboardCoreTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A7B80DF043DA47788C094F40 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8D96F944A63CE424B6068311 /* CupboardUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		3D85498F305AD265F0639B9E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A4C6635F0F4136694C2F7ADE /* Cupboard */;
+			targetProxy = A6F2B7A8377DFC0CBDE1488D /* PBXContainerItemProxy */;
+		};
+		E3E373848D7E8F5C97516132 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A4C6635F0F4136694C2F7ADE /* Cupboard */;
+			targetProxy = 5AFA10AB6090AA29E8F7654B /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		14818FC8559AB716ADB1E716 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.zacellis.cupboard.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Cupboard.app/Cupboard";
+			};
+			name = Debug;
+		};
+		31ABE8417A79081D74D2939D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.zacellis.cupboard.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Cupboard;
+			};
+			name = Release;
+		};
+		4C1B644E3BE18FB440985C5E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 4;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 2KTYK48W3M;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		52DC02113325AD318F649AD8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.zacellis.cupboard.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Cupboard;
+			};
+			name = Debug;
+		};
+		66A8BADB9CD02D8A6B055603 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.zacellis.cupboard.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Cupboard.app/Cupboard";
+			};
+			name = Release;
+		};
+		8580761C626857A9A20F3BED /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 4;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 2KTYK48W3M;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		AC89DB465E287BC67E50B919 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = Cupboard/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.zacellis.cupboard;
+				PRODUCT_NAME = Cupboard;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		B2B734BC2B00B44191B779B8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = Cupboard/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.zacellis.cupboard;
+				PRODUCT_NAME = Cupboard;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		24DCEAF55C84285AE5C356F8 /* Build configuration list for PBXNativeTarget "CupboardUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				52DC02113325AD318F649AD8 /* Debug */,
+				31ABE8417A79081D74D2939D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		257352F22E423D71B7AA4759 /* Build configuration list for PBXProject "Cupboard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8580761C626857A9A20F3BED /* Debug */,
+				4C1B644E3BE18FB440985C5E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		3AAFF4FB8A2DD5E2C739B2B5 /* Build configuration list for PBXNativeTarget "CupboardTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				14818FC8559AB716ADB1E716 /* Debug */,
+				66A8BADB9CD02D8A6B055603 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		AE5AEDEBC3DB1250EA0D8588 /* Build configuration list for PBXNativeTarget "Cupboard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B2B734BC2B00B44191B779B8 /* Debug */,
+				AC89DB465E287BC67E50B919 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 3192ACBD26208BF02C2FA7A6 /* Project object */;
+}

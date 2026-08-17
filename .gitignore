@@ -3,3 +3,8 @@ dist/
 .DS_Store
 .env
 .vercel
+.env*.local
+DerivedData/
+*.xcresult
+**/xcuserdata/
+*.xcuserstate

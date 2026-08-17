@@ -1,39 +1,163 @@
-# Cupboard List
+# A&Z Cupboard
 
-Minimal home cupboard tracker with shared cloud sync on Vercel.
+A native SwiftUI cupboard tracker and seven-day lunch/dinner planner for two iPhones, with a small Vercel API and transactional Postgres sync. The production website was retired during the native cutover on 14 August 2026.
 
-## Run locally
+## Why the sync layer changed
+
+The original web app stores an in-memory client outbox and replays an ever-growing Vercel Blob event log. A force quit can lose an unsent command, a lost response can apply a retry twice, and simultaneous whole-item updates can silently overwrite one another.
+
+The native app instead uses:
+
+- SwiftData for a durable on-device base snapshot and pending command outbox
+- a stable command ID for exactly-once retry behaviour
+- atomic quantity deltas, so two simultaneous `+` taps both count
+- revision-checked field edits and explicit conflict choices
+- tombstones for safe delete and restore
+- monotonic household revisions, with pending local changes reprojected over every pull
+- an activity and recovery screen
+
+No sign-in is required. Anyone who can reach the API uses the same household, matching the intended private-link setup.
+
+## Native app
+
+Requirements: Xcode 26 or later, XcodeGen, and an iOS 18 or later target.
+
+```bash
+cd ios
+xcodegen generate
+xcodebuild \
+  -project Cupboard.xcodeproj \
+  -scheme Cupboard \
+  -configuration Debug \
+  -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' \
+  build
+```
+
+The app bundle ID is `com.zacellis.cupboard`. Simulator builds need no signing. Physical installs require an Apple Development team with automatic signing selected in Xcode.
+
+`-UITestMode` switches the app to an in-memory fixture API. UI tests therefore cannot read or change production cupboard values.
+
+### Install with TestFlight
+
+The App Store Connect record is **Shared Cupboard List** (Apple ID `6801681892`).
+The installed app name remains **A&Z Cupboard**. Both family members belong to
+the internal **Family** TestFlight group, which automatically receives new
+builds and does not require App Review.
+
+To upload a new build, increment `CURRENT_PROJECT_VERSION` in
+[`ios/project.yml`](ios/project.yml), regenerate the Xcode project, then archive
+and upload:
+
+```bash
+cd ios
+xcodegen generate
+xcodebuild archive \
+  -project Cupboard.xcodeproj \
+  -scheme Cupboard \
+  -configuration Release \
+  -destination 'generic/platform=iOS' \
+  -archivePath /tmp/CupboardTestFlight.xcarchive \
+  -allowProvisioningUpdates
+xcodebuild -exportArchive \
+  -archivePath /tmp/CupboardTestFlight.xcarchive \
+  -exportPath /tmp/CupboardTestFlightUpload \
+  -exportOptionsPlist ExportOptions-TestFlight.plist \
+  -allowProvisioningUpdates
+```
+
+Apple processes each uploaded build before it becomes available in TestFlight.
+TestFlight builds expire after 90 days, so upload a replacement before the
+current build expires.
+
+### Install directly from Xcode
+
+1. Open `ios/Cupboard.xcodeproj` in Xcode.
+2. Connect and unlock the iPhone, then accept **Trust This Computer** if asked.
+3. Select the **Cupboard** scheme and the connected iPhone as the run destination.
+4. In **Signing & Capabilities**, leave automatic signing enabled and select the configured development team.
+5. Press **Run** or `⌘R`. Repeat these steps for the second iPhone.
+
+This is a direct development install and does not require App Store submission.
+TestFlight is the normal family distribution route because it does not require
+Developer Mode on either iPhone. Do not add `-UITestMode` when installing the
+real app because that launch argument intentionally uses disposable fixture
+data.
+
+## V2 sync API
+
+The V2 endpoints are:
+
+- `GET /api/v2/cupboard`
+- `POST /api/v2/cupboard-command`
+- `GET /api/v2/cupboard-activity`
+- `GET /api/v2/meals`
+- `POST /api/v2/meal-command`
+
+Provision a dedicated Neon Postgres resource through the Vercel Marketplace, apply [`database/001_cupboard_sync.sql`](database/001_cupboard_sync.sql), and set:
+
+```bash
+DATABASE_URL=...
+CUPBOARD_HOUSEHOLD_ID=az-cupboard
+```
+
+The legacy Blob endpoint remains separate during rollout. Do not point tests at the production API.
+
+## Safe migration
+
+First validate an export without writing to a database:
+
+```bash
+node scripts/migrate-cupboard-v2.mjs /absolute/path/to/cupboard-backup.json
+```
+
+At cutover, stop legacy writes, take a fresh export, apply the database migration, then run the same command with `--apply`, `DATABASE_URL`, a stable `CUPBOARD_MIGRATION_ID`, and the target `CUPBOARD_HOUSEHOLD_ID`. The script verifies the imported count and a canonical SHA-256 of every item field before reporting success.
+
+## Tests
 
 ```bash
 npm install
-npm run dev
-```
-
-## Build
-
-```bash
+npm test
 npm run build
+
+xcodebuild test \
+  -project ios/Cupboard.xcodeproj \
+  -scheme Cupboard \
+  -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5'
 ```
 
-## Cloud Sync Setup (Vercel Only)
+The Node suite runs the real Postgres migration and transaction function inside local PGlite. It covers deduplication, concurrent quantity changes, non-overlapping edits, conflicts, tombstones and invalid-command rollback.
 
-1. In Vercel, open your project and add/link a Blob store.
-2. Ensure these server-side environment variables are present (Project -> Settings -> Environment Variables):
+## Legacy website retirement
+
+The production website now shows a retirement notice and `/api/cupboard-state`
+returns HTTP 410, preventing old browser tabs from writing to the obsolete Blob
+state. The retirement page can read and download the old local browser copy,
+on that device only, to recover changes that the faulty legacy sync never sent.
+
+The initial 40-item migration was byte-for-byte correct against the final server
+export, but live family testing established that this server export was already
+incomplete. On 15 August 2026 the retained 65-item July backup was selected as
+the authoritative source and merged with the 11 items found only in the current
+V2 snapshot. Production was backed up before the first command and independently
+verified afterwards at revision 105 with 76 active items, no deleted items and
+canonical SHA-256
+`c6c6447a712845d9257d636a2e85f58a68c13e1c8c19c485218142d3a64280e3`.
+Salt and Kitchen roll are both present. The complete receipt is in the external
+Cupboard Backups audit file.
+
+Create the item-by-item review plan with the freshest source first:
 
 ```bash
-BLOB_READ_WRITE_TOKEN=...
-CUPBOARD_LEGACY_STATE_PATHNAME=cupboard-state.json
-CUPBOARD_EVENT_PREFIX=cupboard-events/
-CUPBOARD_ALLOWED_ORIGINS=https://i-think-we-struck-goals-here.github.io,https://cupboard-list-site.vercel.app
+node scripts/plan-cupboard-recovery.mjs \
+  /absolute/path/to/browser-recovery.json \
+  /absolute/path/to/current-v2-snapshot.json \
+  /absolute/path/to/older-backup.json
 ```
 
-3. Redeploy production.
-
-Without Blob env vars, the app stays local-only.
-
-Notes:
-- No sign-in is required.
-- Everyone using the same site URL shares the same cupboard state.
-- Each edit is saved as an immutable item-level operation, so updates from different devices cannot overwrite one another.
-- Visible devices check for updates every 2.5 seconds and flush pending changes when the page is hidden.
-- If opened from `*.github.io`, the app auto-uses the Vercel API endpoint for cloud sync.
+The planner reconciles regenerated IDs by a unique normalised item name, reports
+every field difference and refuses ambiguous duplicate names. The separate apply
+script is dry-run-only unless `--apply` is supplied. Applying also requires the
+reviewed canonical hash, a stable recovery ID, a new absolute backup path and
+either `DATABASE_URL` or `CUPBOARD_RECOVERY_API_URL`. It writes that immutable
+pre-recovery backup before the first command, never deletes an item, uses
+idempotent V2 commands and verifies the exact final active count and hash.
