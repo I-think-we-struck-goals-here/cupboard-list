@@ -12,6 +12,17 @@ const KINDS = new Set(["setMeal", "clearMeal"]);
 const MEAL_KINDS = new Set(["lunch", "dinner"]);
 const AUDIENCES = new Set(["both", "zac", "adiba"]);
 
+function validRecipeURL(value) {
+  if (value == null || value === "") return true;
+  if (typeof value !== "string" || value.trim().length > 2048) return false;
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === "https:" || url.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
 function validCommand(command) {
   if (!command || typeof command !== "object") return false;
   if (
@@ -27,7 +38,8 @@ function validCommand(command) {
   if (command.kind === "setMeal") {
     return typeof command.title === "string" &&
       command.title.trim().length >= 1 && command.title.trim().length <= 240 &&
-      AUDIENCES.has(command.audience);
+      AUDIENCES.has(command.audience) &&
+      validRecipeURL(command.recipeURL);
   }
   return true;
 }
@@ -49,7 +61,8 @@ export default async function handler(req, res) {
         ${householdId()}, ${command.id}, ${command.deviceId}, ${command.deviceName},
         ${command.kind}, ${command.dayKey}::date, ${command.mealKind},
         ${command.baseMealRevision ?? null}, ${command.title ?? null},
-        ${command.audience ?? null}, ${command.createdAt}::timestamptz
+        ${command.audience ?? null}, ${command.recipeURL ?? null},
+        ${command.createdAt}::timestamptz
       ) AS result
     `;
     return sendJson(res, row.result.status === "conflict" ? 409 : 200, row.result);

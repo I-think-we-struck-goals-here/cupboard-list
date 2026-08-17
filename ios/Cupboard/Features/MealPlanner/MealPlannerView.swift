@@ -3,6 +3,7 @@ import SwiftUI
 struct MealPlannerView: View {
     @ObservedObject var model: MealPlannerViewModel
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         NavigationStack {
@@ -97,42 +98,61 @@ struct MealPlannerView: View {
 
     private func mealRow(_ date: Date, kind: MealSlotKind) -> some View {
         let projected = model.meal(on: date, kind: kind)
-        return Button {
-            model.beginEditing(date: date, kind: kind)
-        } label: {
-            HStack(alignment: .top, spacing: 12) {
-                Text(kind.title.uppercased())
-                    .font(.caption.bold())
-                    .foregroundStyle(CupboardTheme.secondaryText)
-                    .frame(width: 56, alignment: .leading)
-                    .padding(.top, 2)
-
-                if let projected {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(projected.meal.title)
-                            .font(.body.weight(.semibold))
-                            .foregroundStyle(CupboardTheme.text)
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                        AudiencePills(audience: projected.meal.audience)
-                    }
-                } else {
-                    Text("Add meal")
-                        .font(.body)
+        return HStack(spacing: 0) {
+            Button {
+                model.beginEditing(date: date, kind: kind)
+            } label: {
+                HStack(alignment: .top, spacing: 12) {
+                    Text(kind.title.uppercased())
+                        .font(.caption.bold())
                         .foregroundStyle(CupboardTheme.secondaryText)
+                        .frame(width: 56, alignment: .leading)
+                        .padding(.top, 2)
+
+                    if let projected {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(projected.meal.title)
+                                .font(.body.weight(.semibold))
+                                .foregroundStyle(CupboardTheme.text)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                            AudiencePills(audience: projected.meal.audience)
+                        }
+                    } else {
+                        Text("Add meal")
+                            .font(.body)
+                            .foregroundStyle(CupboardTheme.secondaryText)
+                    }
+                    Spacer(minLength: 8)
+                    Image(systemName: projected == nil ? "plus" : "pencil")
+                        .foregroundStyle(CupboardTheme.forest)
+                        .padding(.top, 2)
                 }
-                Spacer(minLength: 8)
-                Image(systemName: projected == nil ? "plus" : "pencil")
-                    .foregroundStyle(CupboardTheme.forest)
-                    .padding(.top, 2)
+                .padding(16)
+                .frame(maxWidth: .infinity, minHeight: 66, alignment: .leading)
+                .contentShape(Rectangle())
             }
-            .padding(16)
-            .frame(maxWidth: .infinity, minHeight: 66, alignment: .leading)
-            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+            .accessibilityLabel(accessibilityLabel(date: date, kind: kind, meal: projected?.meal))
+            .accessibilityHint("Double tap to add or change this meal")
+
+            if let meal = projected?.meal,
+               let recipeURL = meal.recipeURL.flatMap(MealRecipeLink.normalized),
+               let url = URL(string: recipeURL) {
+                Button {
+                    openURL(url)
+                } label: {
+                    Image(systemName: "link")
+                        .font(.subheadline.bold())
+                        .frame(width: 36, height: 36)
+                        .background(CupboardTheme.forest.opacity(0.1), in: Circle())
+                        .foregroundStyle(CupboardTheme.forest)
+                }
+                .padding(.trailing, 12)
+                .accessibilityLabel("Open recipe for \(meal.title)")
+                .accessibilityIdentifier("open-recipe-link")
+            }
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(accessibilityLabel(date: date, kind: kind, meal: projected?.meal))
-        .accessibilityHint("Double tap to add or change this meal")
     }
 
     private func errorBanner(_ message: String) -> some View {
@@ -157,7 +177,8 @@ struct MealPlannerView: View {
 
     private func accessibilityLabel(date: Date, kind: MealSlotKind, meal: MealPlan?) -> String {
         guard let meal else { return "\(dayTitle(date)) \(kind.title), not planned" }
-        return "\(dayTitle(date)) \(kind.title), \(meal.title), \(meal.audience.title)"
+        let linkDescription = meal.recipeURL == nil ? "" : ", recipe link available"
+        return "\(dayTitle(date)) \(kind.title), \(meal.title), \(meal.audience.title)\(linkDescription)"
     }
 }
 
@@ -184,12 +205,14 @@ private struct AudiencePills: View {
 private struct MealEditorView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var draft: MealEditorContext
+    @State private var showsRecipeLink: Bool
     @FocusState private var titleFocused: Bool
     let save: (MealEditorContext) -> Void
     let clear: () -> Void
 
     init(context: MealEditorContext, save: @escaping (MealEditorContext) -> Void, clear: @escaping () -> Void) {
         _draft = State(initialValue: context)
+        _showsRecipeLink = State(initialValue: !context.recipeURL.isEmpty)
         self.save = save
         self.clear = clear
     }
@@ -203,6 +226,30 @@ private struct MealEditorView: View {
                         .focused($titleFocused)
                         .textInputAutocapitalization(.sentences)
                         .accessibilityIdentifier("meal-title-field")
+                    if showsRecipeLink {
+                        TextField("Recipe link", text: $draft.recipeURL)
+                            .keyboardType(.URL)
+                            .textContentType(.URL)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                            .accessibilityIdentifier("recipe-link-field")
+                        if !recipeLinkIsValid {
+                            Text("Enter a website address, for example bbcgoodfood.com/recipes/…")
+                                .font(.caption)
+                                .foregroundStyle(CupboardTheme.warning)
+                        }
+                        Button("Remove recipe link", role: .destructive) {
+                            draft.recipeURL = ""
+                            showsRecipeLink = false
+                        }
+                    } else {
+                        Button {
+                            showsRecipeLink = true
+                        } label: {
+                            Label("Add recipe link", systemImage: "link.badge.plus")
+                        }
+                        .accessibilityIdentifier("add-recipe-link-button")
+                    }
                 }
                 Section("Who is eating?") {
                     Picker("Who is eating?", selection: $draft.audience) {
@@ -234,12 +281,20 @@ private struct MealEditorView: View {
                         save(draft)
                         dismiss()
                     }
-                    .disabled(draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .disabled(
+                        draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
+                        !recipeLinkIsValid
+                    )
                     .accessibilityIdentifier("save-meal-button")
                 }
             }
             .onAppear { titleFocused = true }
         }
         .tint(CupboardTheme.forest)
+    }
+
+    private var recipeLinkIsValid: Bool {
+        let trimmed = draft.recipeURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty || MealRecipeLink.normalized(trimmed) != nil
     }
 }

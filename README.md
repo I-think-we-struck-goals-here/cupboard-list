@@ -1,6 +1,6 @@
 # A&Z Cupboard
 
-A native SwiftUI cupboard tracker and seven-day lunch/dinner planner for two iPhones, with a small Vercel API and transactional Postgres sync. The production website was retired during the native cutover on 14 August 2026.
+A native SwiftUI cupboard tracker and seven-day lunch/dinner planner for two iPhones, with optional recipe links, a small Vercel API and transactional Postgres sync. The production website was retired during the native cutover on 14 August 2026.
 
 ## Why the sync layer changed
 

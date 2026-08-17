@@ -34,12 +34,12 @@ test("the Cupboard schema remains one atomic migration with intact functions", a
 
   assert.equal(statements[0], "BEGIN");
   assert.equal(statements.at(-1), "COMMIT");
-  assert.equal(statements.length, 13);
+  assert.equal(statements.length, 16);
   assert.equal(
-    statements.filter((statement) => /^CREATE OR REPLACE FUNCTION/i.test(statement)).length,
-    4
+    statements.filter((statement) => /CREATE OR REPLACE FUNCTION/i.test(statement)).length,
+    5
   );
-  assert.match(statements.at(-2), /RETURN v_result;\s*END;\s*\$\$/);
+  assert.match(statements.at(-2), /NULL,\s*p_client_created_at\s*\)\s*\$\$/);
 });
 
 test("rejects an unterminated SQL construct", () => {

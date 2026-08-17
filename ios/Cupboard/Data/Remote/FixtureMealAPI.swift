@@ -54,6 +54,7 @@ actor FixtureMealAPI: MealAPI {
                 kind: command.mealKind,
                 title: command.title ?? "",
                 audience: command.audience ?? .both,
+                recipeURL: command.recipeURL,
                 revision: (current?.revision ?? 0) + 1,
                 deletedAt: nil,
                 updatedAt: now

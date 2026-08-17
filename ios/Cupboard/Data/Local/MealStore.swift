@@ -234,6 +234,7 @@ actor MealStore {
                     kind: command.mealKind,
                     title: title,
                     audience: audience,
+                    recipeURL: command.recipeURL,
                     revision: meals[id]?.revision ?? command.baseMealRevision ?? 0,
                     deletedAt: nil,
                     updatedAt: command.createdAt

@@ -442,6 +442,7 @@ final class CupboardCoreTests: XCTestCase {
         try await store.enqueue(command)
         let optimistic = try await store.projectedMeals()
         XCTAssertEqual(optimistic.first?.meal.title, "Miso chicken")
+        XCTAssertEqual(optimistic.first?.meal.recipeURL, "https://example.com/miso-chicken")
         XCTAssertEqual(optimistic.first?.hasPendingChanges, true)
 
         _ = try await engine.synchronise()
@@ -450,7 +451,21 @@ final class CupboardCoreTests: XCTestCase {
         let duplicate = try await api.send(command)
         XCTAssertEqual(status.pendingCount, 0)
         XCTAssertEqual(snapshot.meals.first?.title, "Miso chicken")
+        XCTAssertEqual(snapshot.meals.first?.recipeURL, "https://example.com/miso-chicken")
         XCTAssertEqual(duplicate.status, .duplicate)
+    }
+
+    func testRecipeLinksAreOptionalAndNormalised() {
+        XCTAssertNil(MealRecipeLink.normalized(""))
+        XCTAssertNil(MealRecipeLink.normalized("not a link"))
+        XCTAssertEqual(
+            MealRecipeLink.normalized("bbcgoodfood.com/recipes/pizza"),
+            "https://bbcgoodfood.com/recipes/pizza"
+        )
+        XCTAssertEqual(
+            MealRecipeLink.normalized("https://example.com/miso chicken"),
+            "https://example.com/miso%20chicken"
+        )
     }
 
     func testConcurrentSameMealEditsDoNotSilentlyOverwrite() async throws {
@@ -492,6 +507,7 @@ final class CupboardCoreTests: XCTestCase {
             baseMealRevision: nil,
             title: "Miso chicken",
             audience: .both,
+            recipeURL: "https://example.com/miso-chicken",
             createdAt: Date(timeIntervalSince1970: 2_000)
         )
     }

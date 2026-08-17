@@ -173,11 +173,17 @@ final class CupboardUITests: XCTestCase {
         let field = app.textFields["meal-title-field"]
         XCTAssertTrue(field.waitForExistence(timeout: 2))
         field.typeText("Pizza")
+        app.buttons["add-recipe-link-button"].tap()
+        let recipeField = app.textFields["recipe-link-field"]
+        XCTAssertTrue(recipeField.waitForExistence(timeout: 2))
+        recipeField.tap()
+        recipeField.typeText("example.com/pizza")
         app.buttons["Zac only"].tap()
         app.buttons["save-meal-button"].tap()
 
         XCTAssertTrue(app.staticTexts["Pizza"].waitForExistence(timeout: 3))
         XCTAssertTrue(app.staticTexts["Zac only"].exists)
+        XCTAssertTrue(app.buttons["open-recipe-link"].exists)
         XCTAssertFalse(app.staticTexts["5 meals planned. Tap any lunch or dinner to add or change it."].exists)
     }
 

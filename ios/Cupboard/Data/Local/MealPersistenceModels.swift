@@ -8,6 +8,7 @@ final class RemoteMealRecord {
     var mealKindRawValue: String
     var title: String
     var audienceRawValue: String
+    var recipeURL: String?
     var revision: Int64
     var deletedAt: Date?
     var updatedAt: Date?
@@ -18,6 +19,7 @@ final class RemoteMealRecord {
         mealKindRawValue = meal.kind.rawValue
         title = meal.title
         audienceRawValue = meal.audience.rawValue
+        recipeURL = meal.recipeURL
         revision = meal.revision
         deletedAt = meal.deletedAt
         updatedAt = meal.updatedAt
@@ -31,6 +33,7 @@ final class RemoteMealRecord {
             kind: kind,
             title: title,
             audience: audience,
+            recipeURL: recipeURL,
             revision: revision,
             deletedAt: deletedAt,
             updatedAt: updatedAt
@@ -42,6 +45,7 @@ final class RemoteMealRecord {
         mealKindRawValue = meal.kind.rawValue
         title = meal.title
         audienceRawValue = meal.audience.rawValue
+        recipeURL = meal.recipeURL
         revision = meal.revision
         deletedAt = meal.deletedAt
         updatedAt = meal.updatedAt

@@ -56,6 +56,12 @@ CREATE TABLE IF NOT EXISTS cupboard_meals (
   meal_kind text NOT NULL CHECK (meal_kind IN ('lunch', 'dinner')),
   title text NOT NULL CHECK (char_length(title) BETWEEN 1 AND 240),
   audience text NOT NULL CHECK (audience IN ('both', 'zac', 'adiba')),
+  recipe_url text CHECK (
+    recipe_url IS NULL OR (
+      char_length(recipe_url) BETWEEN 1 AND 2048
+      AND recipe_url ~* '^https?://'
+    )
+  ),
   revision bigint NOT NULL CHECK (revision > 0),
   deleted_at timestamptz,
   updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
@@ -73,6 +79,12 @@ CREATE TABLE IF NOT EXISTS cupboard_meal_commands (
   base_meal_revision bigint,
   title text,
   audience text,
+  recipe_url text CHECK (
+    recipe_url IS NULL OR (
+      char_length(recipe_url) BETWEEN 1 AND 2048
+      AND recipe_url ~* '^https?://'
+    )
+  ),
   status text NOT NULL CHECK (status IN ('accepted', 'conflict')),
   household_revision bigint NOT NULL CHECK (household_revision >= 0),
   result jsonb NOT NULL,
@@ -80,6 +92,22 @@ CREATE TABLE IF NOT EXISTS cupboard_meal_commands (
   accepted_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   PRIMARY KEY (household_id, id)
 );
+
+ALTER TABLE cupboard_meals
+  ADD COLUMN IF NOT EXISTS recipe_url text CHECK (
+    recipe_url IS NULL OR (
+      char_length(recipe_url) BETWEEN 1 AND 2048
+      AND recipe_url ~* '^https?://'
+    )
+  );
+
+ALTER TABLE cupboard_meal_commands
+  ADD COLUMN IF NOT EXISTS recipe_url text CHECK (
+    recipe_url IS NULL OR (
+      char_length(recipe_url) BETWEEN 1 AND 2048
+      AND recipe_url ~* '^https?://'
+    )
+  );
 
 CREATE INDEX IF NOT EXISTS cupboard_meal_commands_activity_idx
   ON cupboard_meal_commands (household_id, accepted_at DESC, id DESC);
@@ -116,6 +144,7 @@ AS $$
       'kind', p_meal.meal_kind,
       'title', p_meal.title,
       'audience', p_meal.audience,
+      'recipeUrl', p_meal.recipe_url,
       'revision', p_meal.revision,
       'deletedAt', p_meal.deleted_at,
       'updatedAt', p_meal.updated_at
@@ -464,6 +493,7 @@ CREATE OR REPLACE FUNCTION cupboard_apply_meal_command(
   p_base_meal_revision bigint,
   p_title text,
   p_audience text,
+  p_recipe_url text,
   p_client_created_at timestamptz
 )
 RETURNS jsonb
@@ -478,6 +508,7 @@ DECLARE
   v_result jsonb;
   v_conflict_reason text;
   v_title text := btrim(p_title);
+  v_recipe_url text := nullif(btrim(p_recipe_url), '');
 BEGIN
   IF p_household_id IS NULL OR btrim(p_household_id) = '' THEN
     RAISE EXCEPTION 'Household ID is required.' USING ERRCODE = '22023';
@@ -498,6 +529,10 @@ BEGIN
   IF p_kind = 'setMeal' AND (
     char_length(v_title) NOT BETWEEN 1 AND 240
     OR p_audience NOT IN ('both', 'zac', 'adiba')
+    OR (
+      v_recipe_url IS NOT NULL
+      AND (char_length(v_recipe_url) > 2048 OR v_recipe_url !~* '^https?://')
+    )
   ) THEN
     RAISE EXCEPTION 'Meal details are invalid.' USING ERRCODE = '22023';
   END IF;
@@ -516,7 +551,8 @@ BEGIN
       OR v_existing.meal_kind IS DISTINCT FROM p_meal_kind
       OR v_existing.base_meal_revision IS DISTINCT FROM p_base_meal_revision
       OR v_existing.title IS DISTINCT FROM (CASE WHEN p_kind = 'setMeal' THEN v_title ELSE NULL END)
-      OR v_existing.audience IS DISTINCT FROM (CASE WHEN p_kind = 'setMeal' THEN p_audience ELSE NULL END) THEN
+      OR v_existing.audience IS DISTINCT FROM (CASE WHEN p_kind = 'setMeal' THEN p_audience ELSE NULL END)
+      OR v_existing.recipe_url IS DISTINCT FROM (CASE WHEN p_kind = 'setMeal' THEN v_recipe_url ELSE NULL END) THEN
       RAISE EXCEPTION 'Command ID was reused with different contents.' USING ERRCODE = '22023';
     END IF;
     IF v_existing.status = 'accepted' THEN
@@ -557,13 +593,14 @@ BEGIN
     );
     INSERT INTO cupboard_meal_commands (
       household_id, id, device_id, device_name, kind, day_key, meal_kind,
-      base_meal_revision, title, audience, status, household_revision, result,
+      base_meal_revision, title, audience, recipe_url, status, household_revision, result,
       client_created_at, accepted_at
     ) VALUES (
       p_household_id, p_command_id, p_device_id, p_device_name, p_kind, p_day_key,
       p_meal_kind, p_base_meal_revision,
       CASE WHEN p_kind = 'setMeal' THEN v_title ELSE NULL END,
       CASE WHEN p_kind = 'setMeal' THEN p_audience ELSE NULL END,
+      CASE WHEN p_kind = 'setMeal' THEN v_recipe_url ELSE NULL END,
       'conflict', v_household_revision, v_result, p_client_created_at, v_now
     );
     RETURN v_result;
@@ -575,13 +612,16 @@ BEGIN
 
   IF p_kind = 'setMeal' AND NOT v_meal_found THEN
     INSERT INTO cupboard_meals (
-      household_id, day_key, meal_kind, title, audience, revision, deleted_at, updated_at
+      household_id, day_key, meal_kind, title, audience, recipe_url,
+      revision, deleted_at, updated_at
     ) VALUES (
-      p_household_id, p_day_key, p_meal_kind, v_title, p_audience, 1, NULL, v_now
+      p_household_id, p_day_key, p_meal_kind, v_title, p_audience, v_recipe_url,
+      1, NULL, v_now
     ) RETURNING * INTO v_meal;
   ELSIF p_kind = 'setMeal' THEN
     UPDATE cupboard_meals
-    SET title = v_title, audience = p_audience, revision = revision + 1,
+    SET title = v_title, audience = p_audience, recipe_url = v_recipe_url,
+        revision = revision + 1,
         deleted_at = NULL, updated_at = v_now
     WHERE household_id = p_household_id AND day_key = p_day_key AND meal_kind = p_meal_kind
     RETURNING * INTO v_meal;
@@ -599,17 +639,51 @@ BEGIN
   );
   INSERT INTO cupboard_meal_commands (
     household_id, id, device_id, device_name, kind, day_key, meal_kind,
-    base_meal_revision, title, audience, status, household_revision, result,
+    base_meal_revision, title, audience, recipe_url, status, household_revision, result,
     client_created_at, accepted_at
   ) VALUES (
     p_household_id, p_command_id, p_device_id, p_device_name, p_kind, p_day_key,
     p_meal_kind, p_base_meal_revision,
     CASE WHEN p_kind = 'setMeal' THEN v_title ELSE NULL END,
     CASE WHEN p_kind = 'setMeal' THEN p_audience ELSE NULL END,
+    CASE WHEN p_kind = 'setMeal' THEN v_recipe_url ELSE NULL END,
     'accepted', v_household_revision, v_result, p_client_created_at, v_now
   );
   RETURN v_result;
 END;
+$$;
+
+-- Keep the previous API contract working during the database-first rollout.
+CREATE OR REPLACE FUNCTION cupboard_apply_meal_command(
+  p_household_id text,
+  p_command_id text,
+  p_device_id text,
+  p_device_name text,
+  p_kind text,
+  p_day_key date,
+  p_meal_kind text,
+  p_base_meal_revision bigint,
+  p_title text,
+  p_audience text,
+  p_client_created_at timestamptz
+)
+RETURNS jsonb
+LANGUAGE sql
+AS $$
+  SELECT cupboard_apply_meal_command(
+    p_household_id,
+    p_command_id,
+    p_device_id,
+    p_device_name,
+    p_kind,
+    p_day_key,
+    p_meal_kind,
+    p_base_meal_revision,
+    p_title,
+    p_audience,
+    NULL,
+    p_client_created_at
+  )
 $$;
 
 COMMIT;

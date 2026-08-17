@@ -34,6 +34,7 @@ struct MealPlan: Codable, Equatable, Identifiable, Sendable {
     var kind: MealSlotKind
     var title: String
     var audience: MealAudience
+    var recipeURL: String?
     var revision: Int64
     var deletedAt: Date?
     var updatedAt: Date?
@@ -61,6 +62,7 @@ struct MealCommand: Codable, Equatable, Identifiable, Sendable {
     var baseMealRevision: Int64?
     var title: String?
     var audience: MealAudience?
+    var recipeURL: String?
     var createdAt: Date
 
     var slotId: String { MealPlan.id(dayKey: dayKey, kind: mealKind) }
@@ -143,5 +145,19 @@ enum MealDay {
         formatter.timeZone = timeZone
         formatter.dateFormat = "yyyy-MM-dd"
         return formatter.string(from: date)
+    }
+}
+
+enum MealRecipeLink {
+    static func normalized(_ value: String) -> String? {
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, trimmed.count <= 2_048 else { return nil }
+        let candidate = trimmed.contains("://") ? trimmed : "https://\(trimmed)"
+        guard let components = URLComponents(string: candidate),
+              let scheme = components.scheme?.lowercased(),
+              scheme == "http" || scheme == "https",
+              components.host?.isEmpty == false,
+              let url = components.url else { return nil }
+        return url.absoluteString
     }
 }

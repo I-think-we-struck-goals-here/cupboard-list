@@ -86,6 +86,7 @@ final class MealPlannerViewModel: ObservableObject {
             kind: kind,
             title: existing?.title ?? "",
             audience: existing?.audience ?? .both,
+            recipeURL: existing?.recipeURL ?? "",
             baseRevision: existing?.revision ?? slotRevisions[slotId]
         )
     }
@@ -94,6 +95,12 @@ final class MealPlannerViewModel: ObservableObject {
         let trimmed = context.title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, trimmed.count <= 240 else {
             errorMessage = "Enter a meal (up to 240 characters)."
+            return
+        }
+        let rawRecipeURL = context.recipeURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        let recipeURL = MealRecipeLink.normalized(rawRecipeURL)
+        guard rawRecipeURL.isEmpty || recipeURL != nil else {
+            errorMessage = "Enter a valid recipe link."
             return
         }
         let command = MealCommand(
@@ -106,6 +113,7 @@ final class MealPlannerViewModel: ObservableObject {
             baseMealRevision: context.baseRevision,
             title: trimmed,
             audience: context.audience,
+            recipeURL: recipeURL,
             createdAt: Date()
         )
         await enqueue(command)
@@ -124,6 +132,7 @@ final class MealPlannerViewModel: ObservableObject {
             baseMealRevision: context.baseRevision,
             title: nil,
             audience: nil,
+            recipeURL: nil,
             createdAt: Date()
         )
         await enqueue(command)
@@ -165,6 +174,7 @@ struct MealEditorContext: Identifiable, Equatable {
     var kind: MealSlotKind
     var title: String
     var audience: MealAudience
+    var recipeURL: String
     var baseRevision: Int64?
 
     var id: String { MealPlan.id(dayKey: MealDay.dayKey(for: date), kind: kind) }

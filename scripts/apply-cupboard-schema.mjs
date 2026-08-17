@@ -37,7 +37,16 @@ const [checks] = await sql.query(
     to_regclass('public.cupboard_meals') IS NOT NULL AS meals,
     to_regclass('public.cupboard_meal_commands') IS NOT NULL AS meal_commands,
     to_regprocedure('public.cupboard_apply_command(text,text,text,text,text,text,bigint,jsonb,timestamptz)') IS NOT NULL AS apply_command,
-    to_regprocedure('public.cupboard_apply_meal_command(text,text,text,text,text,date,text,bigint,text,text,timestamptz)') IS NOT NULL AS apply_meal_command`,
+    to_regprocedure('public.cupboard_apply_meal_command(text,text,text,text,text,date,text,bigint,text,text,text,timestamptz)') IS NOT NULL AS apply_meal_command,
+    to_regprocedure('public.cupboard_apply_meal_command(text,text,text,text,text,date,text,bigint,text,text,timestamptz)') IS NOT NULL AS legacy_apply_meal_command,
+    EXISTS (
+      SELECT 1 FROM information_schema.columns
+      WHERE table_schema = 'public' AND table_name = 'cupboard_meals' AND column_name = 'recipe_url'
+    ) AS meal_recipe_url,
+    EXISTS (
+      SELECT 1 FROM information_schema.columns
+      WHERE table_schema = 'public' AND table_name = 'cupboard_meal_commands' AND column_name = 'recipe_url'
+    ) AS command_recipe_url`,
   []
 );
 if (!Object.values(checks).every(Boolean)) {

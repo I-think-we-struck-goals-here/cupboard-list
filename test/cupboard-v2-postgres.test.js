@@ -86,6 +86,7 @@ function mealCommand(overrides = {}) {
     baseMealRevision: overrides.baseMealRevision ?? null,
     title: overrides.title ?? "Miso chicken",
     audience: overrides.audience ?? "both",
+    recipeURL: overrides.recipeURL ?? null,
     createdAt: overrides.createdAt || "2026-08-17T12:00:00Z"
   };
 }
@@ -93,27 +94,33 @@ function mealCommand(overrides = {}) {
 async function applyMeal(value) {
   const result = await db.query(
     `SELECT cupboard_apply_meal_command(
-      $1, $2, $3, $4, $5, $6::date, $7, $8, $9, $10, $11::timestamptz
+      $1, $2, $3, $4, $5, $6::date, $7, $8, $9, $10, $11, $12::timestamptz
     ) AS result`,
     [value.householdId, value.id, value.deviceId, value.deviceName, value.kind,
       value.dayKey, value.mealKind, value.baseMealRevision, value.title,
-      value.audience, value.createdAt]
+      value.audience, value.recipeURL, value.createdAt]
   );
   return result.rows[0].result;
 }
 
 test("meal retries apply once and stale same-slot edits conflict", async () => {
-  const first = mealCommand({ id: "stable-meal-command" });
+  const first = mealCommand({
+    id: "stable-meal-command",
+    recipeURL: "https://example.com/miso-chicken"
+  });
   const accepted = await applyMeal(first);
   assert.equal(accepted.status, "accepted");
+  assert.equal(accepted.meal.recipeUrl, "https://example.com/miso-chicken");
   assert.equal((await applyMeal(first)).status, "duplicate");
 
   const changed = await applyMeal(mealCommand({
     householdId: first.householdId,
     baseMealRevision: 1,
-    title: "Fresh pesto pasta"
+    title: "Fresh pesto pasta",
+    recipeURL: "https://example.com/pesto"
   }));
   assert.equal(changed.status, "accepted");
+  assert.equal(changed.meal.recipeUrl, "https://example.com/pesto");
 
   const stale = await applyMeal(mealCommand({
     householdId: first.householdId,
@@ -123,6 +130,7 @@ test("meal retries apply once and stale same-slot edits conflict", async () => {
   }));
   assert.equal(stale.status, "conflict");
   assert.equal(stale.conflict.currentMeal.title, "Fresh pesto pasta");
+  assert.equal(stale.conflict.currentMeal.recipeUrl, "https://example.com/pesto");
 });
 
 test("lunch and dinner are independent and clearing leaves a tombstone", async () => {
@@ -146,6 +154,20 @@ test("lunch and dinner are independent and clearing leaves a tombstone", async (
   assert.equal(cleared.status, "accepted");
   assert.ok(cleared.meal.deletedAt);
   assert.equal(cleared.meal.revision, 2);
+});
+
+test("meal recipe links are optional and invalid schemes are rejected", async () => {
+  const withoutLink = await applyMeal(mealCommand());
+  assert.equal(withoutLink.status, "accepted");
+  assert.equal(withoutLink.meal.recipeUrl, null);
+
+  const invalid = mealCommand({ recipeURL: "javascript:alert(1)" });
+  await assert.rejects(applyMeal(invalid), /Meal details are invalid/);
+  const stored = await db.query(
+    "SELECT count(*)::int AS count FROM cupboard_meal_commands WHERE household_id = $1",
+    [invalid.householdId]
+  );
+  assert.equal(stored.rows[0].count, 0);
 });
 
 test("a retried command ID applies its quantity change exactly once", async () => {
