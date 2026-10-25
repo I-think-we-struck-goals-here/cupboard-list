@@ -1,6 +1,6 @@
 # A&Z Cupboard
 
-A native SwiftUI cupboard tracker and seven-day lunch/dinner planner for two iPhones, with optional recipe links, a small Vercel API and transactional Postgres sync. The production website was retired during the native cutover on 14 August 2026.
+A native SwiftUI cupboard tracker, seven-day lunch/dinner planner, shared reminders and annual leave tracker for two iPhones, with optional recipe links, a small Vercel API and transactional Postgres sync. The production website was retired during the native cutover on 14 August 2026.
 
 ## Why the sync layer changed
 
@@ -36,6 +36,20 @@ xcodebuild \
 The app bundle ID is `com.zacellis.cupboard`. Simulator builds need no signing. Physical installs require an Apple Development team with automatic signing selected in Xcode.
 
 `-UITestMode` switches the app to an in-memory fixture API. UI tests therefore cannot read or change production cupboard values.
+
+### Reminders and leave
+
+Reminders are separated by person and priority, with an optional due date. Due dates are organisational labels, not scheduled notifications.
+
+Leave supports individual leave-year dates, working weekdays, UK bank-holiday regions, half days, cross-year bookings, undated reservations and explicit annual allowance adjustments. An opening balance can record days already deducted for future bookings so those bookings are not counted twice. Carryover is an explicit year adjustment, not an automatic policy.
+
+Planning uses a separate atomic on-device file for its cache, pending commands and conflict details; it does not change the existing Cupboard/Meals SwiftData schema. Saves are queued immediately, uploaded after a short debounce, and refreshed every five seconds while a planning tab is active. Conflicts and rejected changes remain reviewable without blocking unrelated records.
+
+The bundled bank-holiday dates come from [GOV.UK](https://www.gov.uk/bank-holidays.json). Years beyond the bundled coverage are flagged as incomplete. Refresh this resource before relying on later years.
+
+Apply `database/002_planning.sql` to add planning storage. Household-specific imports must be kept outside this public repository. `test/fixtures/planning-seed.sql` is synthetic test data only; never import it into a live household.
+
+The optional Debug-only `-UITestPlanningAPIURL` argument accepts loopback URLs only, and requires `-UITestMode`. It isolates Cupboard/Meals in fixtures while testing Planning through a local API backed by a disposable database branch. The network UI test requires the explicit `x-cupboard-test-api: isolated-planning` response header and otherwise skips.
 
 ### Install with TestFlight
 
@@ -92,6 +106,8 @@ The V2 endpoints are:
 - `GET /api/v2/cupboard-activity`
 - `GET /api/v2/meals`
 - `POST /api/v2/meal-command`
+- `GET /api/v2/planning`
+- `POST /api/v2/planning-command`
 
 Provision a dedicated Neon Postgres resource through the Vercel Marketplace, apply [`database/001_cupboard_sync.sql`](database/001_cupboard_sync.sql), and set:
 

@@ -322,12 +322,15 @@ final class CupboardCoreTests: XCTestCase {
         let mealConfiguration = ModelConfiguration("MealViewModelSyncTest", schema: mealSchema, isStoredInMemoryOnly: true)
         let mealContainer = try ModelContainer(for: mealSchema, configurations: [mealConfiguration])
         let mealStore = MealStore(modelContainer: mealContainer)
+        let planningStore = try PlanningStore()
         let environment = AppEnvironment(
             modelContainer: container,
             store: store,
             syncEngine: SyncEngine(store: store, api: api),
             mealStore: mealStore,
             mealSyncEngine: MealSyncEngine(store: mealStore, api: FixtureMealAPI()),
+            planningStore: planningStore,
+            planningSyncEngine: PlanningSyncEngine(store: planningStore, api: FixturePlanningAPI(records: [])),
             deviceId: "view-model-test-device",
             deviceName: "Test iPhone",
             isUITesting: true,
