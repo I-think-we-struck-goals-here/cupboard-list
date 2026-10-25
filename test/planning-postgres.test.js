@@ -9,6 +9,7 @@ import commandHandler from "../api/v2/planning-command.js";
 
 let db;
 const migration = new URL("../database/002_planning.sql", import.meta.url);
+const sharedReminderMigration = new URL("../database/003_shared_reminders.sql", import.meta.url);
 // Synthetic sample records only. The private user import stays outside this repo.
 const seed = new URL("./fixtures/planning-seed.sql", import.meta.url);
 
@@ -16,6 +17,7 @@ before(async () => {
   db = new PGlite();
   await db.exec(await readFile(new URL("../database/001_cupboard_sync.sql", import.meta.url), "utf8"));
   await db.exec(await readFile(migration, "utf8"));
+  await db.exec(await readFile(sharedReminderMigration, "utf8"));
 });
 after(async () => { await db?.close(); });
 
@@ -30,22 +32,141 @@ function command(changes = {}) {
     kind: "put", recordId: crypto.randomUUID(), recordKind: "reminder", baseRevision: null,
     payload: reminder(), createdAt: "2026-10-25T12:00:00Z", ...changes };
 }
-async function apply(c) {
-  const result = await db.query("SELECT planning_apply_command($1,$2::uuid,$3,$4,$5,$6,$7,$8::bigint,$9::jsonb,$10::timestamptz) AS result",
+async function applyIn(database, c) {
+  const result = await database.query("SELECT planning_apply_command($1,$2::uuid,$3,$4,$5,$6,$7,$8::bigint,$9::jsonb,$10::timestamptz) AS result",
     [c.household, c.id, c.deviceId, c.deviceName, c.kind, c.recordId, c.recordKind, c.baseRevision, JSON.stringify(c.payload ?? null), c.createdAt]);
   return result.rows[0].result;
 }
+async function apply(c) { return applyIn(db, c); }
 async function snapshot(household) {
   return (await db.query("SELECT planning_snapshot($1) AS snapshot", [household])).rows[0].snapshot;
 }
 
 test("planning migration is rerunnable and an empty snapshot is read-only", async () => {
   await db.exec(await readFile(migration, "utf8"));
+  await db.exec(await readFile(sharedReminderMigration, "utf8"));
+  await db.exec(await readFile(sharedReminderMigration, "utf8"));
   const value = await snapshot("empty-household");
   assert.equal(value.revision, 0);
   assert.deepEqual(value.records, []);
   assert.ok(Number.isFinite(Date.parse(value.serverTime)));
   assert.equal((await db.query("SELECT count(*)::int AS n FROM planning_households WHERE id='empty-household'")).rows[0].n, 0);
+});
+
+test("shared reminder migration upgrades existing legacy records and receipts without rewriting them", async () => {
+  const upgradeDb = new PGlite();
+  try {
+    await upgradeDb.exec(await readFile(migration, "utf8"));
+    const legacy = command();
+    const original = await applyIn(upgradeDb, legacy);
+    const before = (await upgradeDb.query("SELECT planning_snapshot($1) AS value", [legacy.household])).rows[0].value;
+    await upgradeDb.exec(await readFile(sharedReminderMigration, "utf8"));
+    await upgradeDb.exec(await readFile(sharedReminderMigration, "utf8"));
+    const after = (await upgradeDb.query("SELECT planning_snapshot($1) AS value", [legacy.household])).rows[0].value;
+    assert.equal(after.revision, before.revision);
+    assert.deepEqual(after.records, before.records);
+    assert.deepEqual(await applyIn(upgradeDb, legacy), original);
+    const shared = await applyIn(upgradeDb, command({ household: legacy.household, recordId: legacy.recordId,
+      baseRevision: 1, payload: reminder({ shared: true }) }));
+    assert.equal(shared.status, "accepted");
+    assert.equal(shared.record.payload.shared, true);
+    assert.equal(shared.record.revision, 2);
+  } finally { await upgradeDb.close(); }
+});
+
+test("shared reminders keep a legacy-compatible person and absent flags remain optional", async () => {
+  for (const person of ["zac", "adiba"]) {
+    const c = command({ payload: reminder({ person, shared: true }) });
+    const result = await apply(c);
+    assert.equal(result.status, "accepted");
+    assert.equal(result.record.payload.person, person);
+    assert.equal(result.record.payload.shared, true);
+    assert.deepEqual((await snapshot(c.household)).records[0].payload, c.payload);
+  }
+  const legacy = command();
+  const legacyResult = await apply(legacy);
+  assert.equal(Object.hasOwn(legacyResult.record.payload, "shared"), false);
+  const personal = await apply(command({ payload: reminder({ shared: false }) }));
+  assert.equal(personal.record.payload.shared, false);
+});
+
+test("legacy completion and edits preserve shared assignment, while explicit false clears it", async () => {
+  const first = command({ payload: reminder({ shared: true }) });
+  await apply(first);
+  const complete = await apply(command({ household: first.household, recordId: first.recordId, baseRevision: 1,
+    payload: reminder({ completed: true }) }));
+  assert.equal(complete.status, "accepted");
+  assert.equal(complete.record.payload.completed, true);
+  assert.equal(complete.record.payload.shared, true);
+  const edit = await apply(command({ household: first.household, recordId: first.recordId, baseRevision: 2,
+    payload: reminder({ person: "adiba", title: "Edited by an older client", completed: true }) }));
+  assert.equal(edit.record.payload.shared, true);
+  assert.equal(edit.record.payload.person, "adiba");
+  const unassign = await apply(command({ household: first.household, recordId: first.recordId, baseRevision: 3,
+    payload: reminder({ person: "adiba", shared: false }) }));
+  assert.equal(unassign.status, "accepted");
+  assert.equal(unassign.record.payload.shared, false);
+  const legacyAfter = await apply(command({ household: first.household, recordId: first.recordId, baseRevision: 4,
+    payload: reminder({ person: "adiba", completed: true }) }));
+  assert.equal(legacyAfter.record.payload.shared, false);
+  assert.equal((await snapshot(first.household)).revision, 5);
+});
+
+test("shared reminder CAS, conflict receipts and explicit retries do not lose assignments", async () => {
+  const first = command();
+  await apply(first);
+  const assign = await apply(command({ household: first.household, recordId: first.recordId, baseRevision: 1,
+    payload: reminder({ shared: true }) }));
+  const staleLegacy = command({ household: first.household, recordId: first.recordId, baseRevision: 1,
+    payload: reminder({ completed: true }) });
+  const conflict = await apply(staleLegacy);
+  assert.equal(conflict.status, "conflict");
+  assert.deepEqual(conflict.record, assign.record);
+  assert.equal(conflict.record.payload.shared, true);
+  const retry = { ...staleLegacy, id: crypto.randomUUID(), baseRevision: 2 };
+  const retried = await apply(retry);
+  assert.equal(retried.status, "accepted");
+  assert.equal(retried.record.payload.shared, true);
+  assert.equal(retried.record.payload.completed, true);
+  assert.deepEqual(await apply(staleLegacy), conflict);
+  await apply(command({ household: first.household, recordId: first.recordId, baseRevision: 3,
+    payload: reminder({ shared: false }) }));
+  assert.deepEqual(await apply(retry), retried);
+  assert.deepEqual(await apply(staleLegacy), conflict);
+  const current = await snapshot(first.household);
+  assert.equal(current.revision, 4);
+  assert.equal(current.records[0].payload.shared, false);
+});
+
+test("shared reminder flags reject non-booleans and person both remains invalid", async () => {
+  for (const shared of [null, 0, 1, "true", "false", {}, []]) {
+    const invalid = command({ payload: reminder({ shared }) });
+    await assert.rejects(apply(invalid), /Invalid planning details/);
+    assert.equal((await snapshot(invalid.household)).revision, 0);
+    assert.equal((await snapshot(invalid.household)).records.length, 0);
+    assert.equal((await db.query("SELECT count(*)::int AS n FROM planning_commands WHERE household_id=$1", [invalid.household])).rows[0].n, 0);
+  }
+  await assert.rejects(apply(command({ payload: reminder({ person: "both", shared: true }) })), /Invalid planning details/);
+  const first = command({ payload: reminder({ shared: true }) });
+  await apply(first);
+  await assert.rejects(apply(command({ household: first.household, recordId: first.recordId, baseRevision: 1,
+    payload: reminder({ shared: "false" }) })), /Invalid planning details/);
+  assert.equal((await snapshot(first.household)).records[0].payload.shared, true);
+  assert.equal((await snapshot(first.household)).revision, 1);
+});
+
+test("shared reminder deletion retains its flag and tombstone without resurrection", async () => {
+  const first = command({ payload: reminder({ shared: true }) });
+  await apply(first);
+  const deletion = command({ household: first.household, recordId: first.recordId, baseRevision: 1,
+    kind: "delete", payload: undefined });
+  const deleted = await apply(deletion);
+  assert.equal(deleted.record.deleted, true);
+  assert.equal(deleted.record.payload.shared, true);
+  assert.deepEqual(await apply(deletion), deleted);
+  const resurrect = await apply(command({ household: first.household, recordId: first.recordId, payload: reminder({ shared: false }) }));
+  assert.equal(resurrect.status, "conflict");
+  assert.deepEqual(resurrect.record, deleted.record);
 });
 
 test("accepted retries return the original result, never increment or overwrite", async () => {
@@ -309,11 +430,12 @@ test("real API handlers execute against isolated Postgres with correct status an
     }
   };
   try {
-    const c = command();
+    const c = command({ payload: reminder({ shared: true }) });
     const accepted = response();
     await commandHandler({ method: "POST", headers: {}, body: JSON.stringify(c) }, accepted);
     assert.equal(accepted.code, 200);
     assert.equal(accepted.body.status, "accepted");
+    assert.equal(accepted.body.record.payload.shared, true);
     const conflictCommand = { ...c, id: crypto.randomUUID() };
     const conflict = response();
     await commandHandler({ method: "POST", headers: {}, body: conflictCommand }, conflict);
@@ -327,7 +449,7 @@ test("real API handlers execute against isolated Postgres with correct status an
     const read = response();
     await planningHandler({ method: "GET", headers: {} }, read);
     assert.equal(read.code, 200);
-    assert.ok(read.body.records.some(record => record.id === c.recordId));
+    assert.equal(read.body.records.find(record => record.id === c.recordId).payload.shared, true);
     assert.ok(Number.isInteger(read.body.revision));
     const invalid = response();
     await commandHandler({ method: "POST", headers: {}, body: command({ payload: reminder({ dueDate: "2026-02-30" }) }) }, invalid);

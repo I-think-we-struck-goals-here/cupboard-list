@@ -12,14 +12,58 @@ enum ReminderPriority: String, Codable, CaseIterable, Identifiable, Sendable {
     var title: String { rawValue.capitalized }
 }
 
+enum ReminderAssignee: String, CaseIterable, Identifiable, Sendable {
+    case zac, adiba, both
+    var id: String { rawValue }
+    var title: String { rawValue.capitalized }
+}
+
 struct PlanningReminder: Codable, Equatable, Sendable {
     var title: String
     var person: PlanningPerson
     var priority: ReminderPriority
     var completed: Bool
     var dueDate: String?
+    var shared: Bool
 
-    private enum CodingKeys: String, CodingKey { case title, person, priority, completed, dueDate }
+    var assignee: ReminderAssignee {
+        get { shared ? .both : (person == .zac ? .zac : .adiba) }
+        set {
+            switch newValue {
+            case .both:
+                shared = true
+            case .zac:
+                person = .zac
+                shared = false
+            case .adiba:
+                person = .adiba
+                shared = false
+            }
+        }
+    }
+
+    func isVisible(to person: PlanningPerson) -> Bool { shared || self.person == person }
+
+    init(title: String, person: PlanningPerson, priority: ReminderPriority, completed: Bool,
+         dueDate: String? = nil, shared: Bool = false) {
+        self.title = title
+        self.person = person
+        self.priority = priority
+        self.completed = completed
+        self.dueDate = dueDate
+        self.shared = shared
+    }
+
+    private enum CodingKeys: String, CodingKey { case title, person, priority, completed, dueDate, shared }
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        title = try c.decode(String.self, forKey: .title)
+        person = try c.decode(PlanningPerson.self, forKey: .person)
+        priority = try c.decode(ReminderPriority.self, forKey: .priority)
+        completed = try c.decode(Bool.self, forKey: .completed)
+        dueDate = try c.decodeIfPresent(String.self, forKey: .dueDate)
+        shared = try c.decodeIfPresent(Bool.self, forKey: .shared) ?? false
+    }
     func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(title, forKey: .title)
@@ -27,6 +71,7 @@ struct PlanningReminder: Codable, Equatable, Sendable {
         try c.encode(priority, forKey: .priority)
         try c.encode(completed, forKey: .completed)
         try c.encode(dueDate, forKey: .dueDate)
+        try c.encode(shared, forKey: .shared)
     }
 }
 
@@ -137,7 +182,7 @@ enum PlanningPayload: Equatable, Sendable {
 
     var summary: String {
         switch self {
-        case .reminder(let value): "\(value.title) · \(value.person.title) · \(value.completed ? "Completed" : value.priority.title)"
+        case .reminder(let value): "\(value.title) · \(value.assignee.title) · \(value.completed ? "Completed" : value.priority.title)"
         case .settings(let value): "\(value.person.title) · \(PlanningDay.number(value.annualDays)) days a year"
         case .booking(let value): "\(value.title.isEmpty ? "Time off" : value.title) · \(value.people.map(\.title).joined(separator: " & ")) · \(value.startDate.map { PlanningDay.short($0) } ?? "Dates to decide")"
         }
@@ -146,7 +191,7 @@ enum PlanningPayload: Equatable, Sendable {
     var reviewDetails: String {
         switch self {
         case .reminder(let value):
-            return [value.title, "\(value.person.title) · \(value.priority.title) priority",
+            return [value.title, "\(value.assignee.title) · \(value.priority.title) priority",
                     value.completed ? "Completed" : "Not completed",
                     value.dueDate.map { "Due \(PlanningDay.short($0, year: true))" } ?? "No due date"].joined(separator: "\n")
         case .booking(let value):

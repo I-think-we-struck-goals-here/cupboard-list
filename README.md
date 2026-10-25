@@ -39,7 +39,7 @@ The app bundle ID is `com.zacellis.cupboard`. Simulator builds need no signing. 
 
 ### Reminders and leave
 
-Reminders are separated by person and priority, with an optional due date. Due dates are organisational labels, not scheduled notifications.
+Reminders are separated by person and priority, with an optional due date. Assign to Zac, Adiba or Both. A shared task appears in both lists but has one completion state. Due dates are organisational labels, not scheduled notifications.
 
 Leave supports individual leave-year dates, working weekdays, UK bank-holiday regions, half days, cross-year bookings, undated reservations and explicit annual allowance adjustments. An opening balance can record days already deducted for future bookings so those bookings are not counted twice. Carryover is an explicit year adjustment, not an automatic policy.
 
@@ -48,6 +48,8 @@ Planning uses a separate atomic on-device file for its cache, pending commands a
 The bundled bank-holiday dates come from [GOV.UK](https://www.gov.uk/bank-holidays.json). Years beyond the bundled coverage are flagged as incomplete. Refresh this resource before relying on later years.
 
 Apply `database/002_planning.sql` to add planning storage. Household-specific imports must be kept outside this public repository. `test/fixtures/planning-seed.sql` is synthetic test data only; never import it into a live household.
+
+Apply `database/003_shared_reminders.sql` after `002` for shared assignments. The optional `shared` boolean keeps `person` compatible with older apps. New clients send explicit true/false; older-client edits that omit the flag preserve the saved assignment.
 
 The optional Debug-only `-UITestPlanningAPIURL` argument accepts loopback URLs only, and requires `-UITestMode`. It isolates Cupboard/Meals in fixtures while testing Planning through a local API backed by a disposable database branch. The network UI test requires the explicit `x-cupboard-test-api: isolated-planning` response header and otherwise skips.
 

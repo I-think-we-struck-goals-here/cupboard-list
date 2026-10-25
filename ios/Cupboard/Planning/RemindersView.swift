@@ -8,13 +8,7 @@ struct RemindersView: View {
     @State private var showsCompleted = false
 
     private var reminders: [PlanningRecord] {
-        model.records.filter {
-            if case .reminder(let value) = $0.payload { value.person == person } else { false }
-        }.sorted {
-            guard case .reminder(let first) = $0.payload, case .reminder(let second) = $1.payload else { return false }
-            if first.dueDate != second.dueDate { return (first.dueDate ?? "9999") < (second.dueDate ?? "9999") }
-            return first.title.localizedStandardCompare(second.title) == .orderedAscending
-        }
+        model.reminderRecords(for: person)
     }
     private var completed: [PlanningRecord] {
         reminders.filter { if case .reminder(let value) = $0.payload { value.completed } else { false } }
@@ -117,10 +111,23 @@ struct RemindersView: View {
                                     .strikethrough(value.completed)
                                     .foregroundStyle(value.completed ? CupboardTheme.secondaryText : CupboardTheme.text)
                                     .fixedSize(horizontal: false, vertical: true)
-                                if let date = value.dueDate {
-                                    Text(PlanningDay.short(date))
-                                        .font(.caption)
-                                        .foregroundStyle(!value.completed && date < model.today ? CupboardTheme.low : CupboardTheme.secondaryText)
+                                if value.shared || value.dueDate != nil {
+                                    HStack(spacing: 7) {
+                                        if value.shared {
+                                            Text("Both")
+                                                .font(.caption2.weight(.medium))
+                                                .foregroundStyle(CupboardTheme.forest)
+                                                .padding(.horizontal, 6)
+                                                .padding(.vertical, 2)
+                                                .background(CupboardTheme.forestLight, in: Capsule())
+                                                .accessibilityHidden(true)
+                                        }
+                                        if let date = value.dueDate {
+                                            Text(PlanningDay.short(date))
+                                                .font(.caption)
+                                                .foregroundStyle(!value.completed && date < model.today ? CupboardTheme.low : CupboardTheme.secondaryText)
+                                        }
+                                    }
                                 }
                             }
                             .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
@@ -129,7 +136,7 @@ struct RemindersView: View {
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("Edit \(value.title)\(value.dueDate.map { ", due \(PlanningDay.short($0))" } ?? "")")
+                        .accessibilityLabel("Edit \(value.title)\(value.shared ? ", for Both" : "")\(value.dueDate.map { ", due \(PlanningDay.short($0))" } ?? "")")
                     }
                 }
             }
@@ -163,9 +170,11 @@ private struct ReminderEditorView: View {
                         .accessibilityIdentifier("reminder-title")
                 } header: { Text("Reminder") }
                 Section {
-                    Picker("For", selection: $draft.value.person) {
-                        ForEach(PlanningPerson.allCases) { Text($0.title).tag($0) }
-                    }.pickerStyle(.segmented)
+                    Picker("For", selection: $draft.value.assignee) {
+                        ForEach(ReminderAssignee.allCases) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    .accessibilityIdentifier("reminder-assignee")
                 } header: { Text("For") }
                 Section {
                     Picker("Priority", selection: $draft.value.priority) {

@@ -126,6 +126,111 @@ final class PlanningTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(PlanningCommand.self, from: JSONEncoder().encode(command)), command)
     }
 
+    func testOldReminderPayloadDefaultsToSingleAssignee() throws {
+        let legacy = Data(#"{"title":"Older reminder","person":"adiba","priority":"normal","completed":false,"dueDate":null}"#.utf8)
+        let value = try JSONDecoder().decode(PlanningReminder.self, from: legacy)
+        XCTAssertFalse(value.shared)
+        XCTAssertEqual(value.assignee, .adiba)
+        XCTAssertTrue(value.isVisible(to: .adiba))
+        XCTAssertFalse(value.isVisible(to: .zac))
+    }
+
+    func testReminderAlwaysEncodesSharedFlagAndRemainsReadableByOlderClients() throws {
+        var value = PlanningReminder(title: "Shared example", person: .adiba, priority: .normal, completed: false, shared: true)
+        let sharedData = try JSONEncoder().encode(value)
+        let sharedJSON = try XCTUnwrap(JSONSerialization.jsonObject(with: sharedData) as? [String: Any])
+        XCTAssertEqual(sharedJSON["shared"] as? Bool, true)
+        XCTAssertEqual(sharedJSON["person"] as? String, "adiba")
+        XCTAssertEqual(try JSONDecoder().decode(PlanningReminder.self, from: sharedData), value)
+        let legacy = try JSONDecoder().decode(LegacyPlanningReminder.self, from: sharedData)
+        XCTAssertEqual(legacy.person, .adiba)
+        XCTAssertEqual(legacy.title, value.title)
+        value.assignee = .zac
+        let singleJSON = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(value)) as? [String: Any])
+        XCTAssertEqual(singleJSON["shared"] as? Bool, false)
+        XCTAssertEqual(singleJSON["person"] as? String, "zac")
+    }
+
+    func testBothSelectionKeepsPrimaryPersonAndSingleSelectionClearsShared() {
+        var value = PlanningReminder(title: "Example", person: .adiba, priority: .normal, completed: false)
+        value.assignee = .both
+        XCTAssertTrue(value.shared)
+        XCTAssertEqual(value.person, .adiba)
+        XCTAssertEqual(value.assignee, .both)
+        value.assignee = .zac
+        XCTAssertFalse(value.shared)
+        XCTAssertEqual(value.person, .zac)
+        XCTAssertFalse(value.isVisible(to: .adiba))
+        value.assignee = .both
+        XCTAssertEqual(value.person, .zac)
+        XCTAssertTrue(value.isVisible(to: .adiba))
+        value.assignee = .adiba
+        XCTAssertFalse(value.shared)
+        XCTAssertEqual(value.person, .adiba)
+    }
+
+    func testSharedReminderAppearsInBothFiltersWithoutDuplicatingTheRecord() {
+        let common = PlanningRecord(id: "common-reminder", payload: .reminder(.init(title: "Together", person: .adiba,
+                                                                                  priority: .high, completed: false, shared: true)), revision: 1)
+        let zac = PlanningRecord(id: "zac-reminder", payload: .reminder(.init(title: "Zac only", person: .zac,
+                                                                            priority: .normal, completed: false)), revision: 1)
+        let adiba = PlanningRecord(id: "adiba-reminder", payload: .reminder(.init(title: "Adiba only", person: .adiba,
+                                                                                priority: .normal, completed: false)), revision: 1)
+        let records = [common, zac, adiba]
+        let first = PlanningViewModel.reminderRecords(records, for: .zac)
+        let second = PlanningViewModel.reminderRecords(records, for: .adiba)
+        XCTAssertEqual(Set(first.map(\.id)), Set([common.id, zac.id]))
+        XCTAssertEqual(Set(second.map(\.id)), Set([common.id, adiba.id]))
+        XCTAssertEqual(first.first { $0.id == common.id }, second.first { $0.id == common.id })
+        XCTAssertTrue(common.payload.reviewDetails.contains("Both"))
+    }
+
+    func testSharedReminderCompletionAndDeletionUpdateOneRecordForBothPeople() async throws {
+        var value = PlanningReminder(title: "Together", person: .zac, priority: .normal, completed: false, shared: true)
+        let original = PlanningRecord(id: "shared-example", payload: .reminder(value), revision: 1)
+        let store = try PlanningStore(initialRecords: [original])
+        let api = FixturePlanningAPI(records: [original])
+        let engine = PlanningSyncEngine(store: store, api: api)
+        value.completed.toggle()
+        let complete = PlanningCommand(deviceId: "device", deviceName: "Test", recordId: original.id,
+                                       recordKind: .reminder, payload: .reminder(value), baseRevision: 1)
+        try await store.enqueue(complete)
+        try await engine.synchronise()
+        let completed = await store.snapshot()
+        XCTAssertEqual(completed.records.count, 1)
+        for person in PlanningPerson.allCases {
+            let filtered = PlanningViewModel.reminderRecords(completed.projectedRecords, for: person)
+            XCTAssertEqual(filtered.map(\.id), [original.id])
+            guard let record = filtered.first, case .reminder(let projected) = record.payload else { return XCTFail("Missing shared reminder") }
+            XCTAssertTrue(projected.completed)
+            XCTAssertTrue(projected.shared)
+        }
+        let deletion = PlanningCommand(deviceId: "device", deviceName: "Test", kind: .delete, recordId: original.id,
+                                       recordKind: .reminder, payload: nil, baseRevision: completed.records.first?.revision)
+        try await store.enqueue(deletion)
+        try await engine.synchronise()
+        let deleted = await store.snapshot()
+        XCTAssertEqual(deleted.records.count, 1)
+        XCTAssertTrue(deleted.records.first?.deleted == true)
+        for person in PlanningPerson.allCases {
+            XCTAssertTrue(PlanningViewModel.reminderRecords(deleted.projectedRecords, for: person).isEmpty)
+        }
+    }
+
+    func testDatedPastReservationMovesFromBookedToTakenWithoutChangingBalance() {
+        var bookings = PlanningFixtures.bookings
+        bookings[3].startDate = "2026-10-01"
+        bookings[3].endDate = "2026-10-01"
+        bookings[3].reservedDays = nil
+        bookings[3].reservedYearStart = nil
+        let balance = LeaveCalculator.balance(settings: PlanningFixtures.settings[0], bookings: bookings,
+                                              asOf: PlanningFixtures.today, holidays: holidays)
+        XCTAssertEqual(balance.taken, 1)
+        XCTAssertEqual(balance.booked, 21)
+        XCTAssertEqual(balance.undated, 0)
+        XCTAssertEqual(balance.left, 6)
+    }
+
     func testOutboxSurvivesAtomicStoreReopenAndOfflineFailure() async throws {
         let url = temporaryStoreURL()
         let store = try PlanningStore(url: url)
@@ -286,6 +391,15 @@ final class PlanningTests: XCTestCase {
         return PlanningCommand(deviceId: "device", deviceName: "Test", recordId: "example-record", recordKind: payload.kind,
                                payload: payload, baseRevision: base)
     }
+}
+
+// Build 6's reminder shape ignores the new shared field and still decodes its primary person.
+private struct LegacyPlanningReminder: Decodable {
+    var title: String
+    var person: PlanningPerson
+    var priority: ReminderPriority
+    var completed: Bool
+    var dueDate: String?
 }
 
 private actor RejectionPlanningAPI: PlanningAPI {

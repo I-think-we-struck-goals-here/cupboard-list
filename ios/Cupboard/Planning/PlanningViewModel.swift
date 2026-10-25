@@ -53,6 +53,20 @@ final class PlanningViewModel: ObservableObject {
     deinit { saveSyncTask?.cancel() }
 
     var today: String { isUITesting ? PlanningFixtures.today : PlanningDay.key(Date()) }
+    func reminderRecords(for person: PlanningPerson) -> [PlanningRecord] {
+        Self.reminderRecords(records, for: person)
+    }
+    nonisolated static func reminderRecords(_ records: [PlanningRecord], for person: PlanningPerson) -> [PlanningRecord] {
+        records.filter {
+            guard !$0.deleted else { return false }
+            if case .reminder(let value) = $0.payload { return value.isVisible(to: person) }
+            return false
+        }.sorted {
+            guard case .reminder(let first) = $0.payload, case .reminder(let second) = $1.payload else { return false }
+            if first.dueDate != second.dueDate { return (first.dueDate ?? "9999") < (second.dueDate ?? "9999") }
+            return first.title.localizedStandardCompare(second.title) == .orderedAscending
+        }
+    }
     var bookingRecords: [PlanningRecord] { records.filter { $0.kind == .leaveBooking } }
     var bookings: [LeaveBooking] { bookingRecords.compactMap { if case .booking(let value) = $0.payload { value } else { nil } } }
     func settingsRecord(for person: PlanningPerson) -> PlanningRecord? {

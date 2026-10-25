@@ -34,6 +34,34 @@ final class PlanningUITests: XCTestCase {
         attach(app, name: "Reminders-person-filter")
     }
 
+    func testBothReminderIsOneTaskAcrossPeopleAndCompletesForBoth() {
+        let app = launch()
+        app.tabBars.buttons["Reminders"].tap()
+        app.buttons["add-reminder"].tap()
+        let title = app.descendants(matching: .any)["reminder-title"].firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        title.tap()
+        let task = "A shared planning task"
+        title.typeText(task)
+        app.segmentedControls["reminder-assignee"].buttons["Both"].tap()
+        app.buttons["High"].tap()
+        app.navigationBars.buttons["Save"].tap()
+        let complete = app.buttons["Complete \(task)"]
+        XCTAssertTrue(complete.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Edit \(task), for Both"].exists)
+        app.segmentedControls["reminder-person"].buttons["Adiba"].tap()
+        XCTAssertTrue(complete.waitForExistence(timeout: 5))
+        complete.tap()
+        XCTAssertTrue(complete.waitForNonExistence(timeout: 5))
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Completed '")).firstMatch.tap()
+        let reopen = app.buttons["Reopen \(task)"]
+        XCTAssertTrue(reopen.waitForExistence(timeout: 5))
+        app.segmentedControls["reminder-person"].buttons["Zac"].tap()
+        XCTAssertTrue(reopen.waitForExistence(timeout: 5))
+        XCTAssertFalse(complete.exists)
+        attach(app, name: "Both-reminder-completed-for-both")
+    }
+
     func testLeaveBalancesAndNextYear() {
         let app = launch()
         app.tabBars.buttons["Leave"].tap()
@@ -120,13 +148,23 @@ final class PlanningUITests: XCTestCase {
         title.tap()
         let task = "Network QA \(UUID().uuidString.prefix(8))"
         title.typeText(task)
+        app.segmentedControls["reminder-assignee"].buttons["Both"].tap()
         app.navigationBars.buttons["Save"].tap()
         XCTAssertTrue(app.buttons["Complete \(task)"].waitForExistence(timeout: 5))
         // Read through HTTP until the command is actually acknowledged by Postgres.
         var saved = false
+        var savedRecordId: String?
         for _ in 0..<30 {
             let (data, _) = try await URLSession.shared.data(from: url)
-            if String(data: data, encoding: .utf8)?.contains(task) == true { saved = true; break }
+            let snapshot = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+            let records = snapshot?["records"] as? [[String: Any]] ?? []
+            let matches = records.filter { ($0["payload"] as? [String: Any])?["title"] as? String == task }
+            if let record = matches.first, (record["payload"] as? [String: Any])?["shared"] as? Bool == true {
+                XCTAssertEqual(matches.count, 1)
+                savedRecordId = record["id"] as? String
+                saved = true
+                break
+            }
             try await Task.sleep(for: .milliseconds(500))
         }
         XCTAssertTrue(saved)
@@ -134,7 +172,9 @@ final class PlanningUITests: XCTestCase {
         app.launch()
         app.tabBars.buttons["Reminders"].tap()
         XCTAssertTrue(app.buttons["Complete \(task)"].waitForExistence(timeout: 20))
-        app.buttons["Edit \(task)"].tap()
+        app.segmentedControls["reminder-person"].buttons["Adiba"].tap()
+        XCTAssertTrue(app.buttons["Complete \(task)"].waitForExistence(timeout: 5))
+        app.buttons["Edit \(task), for Both"].tap()
         let delete = app.buttons["Delete reminder"]
         if !delete.isHittable { app.swipeUp() }
         delete.tap()
@@ -149,7 +189,7 @@ final class PlanningUITests: XCTestCase {
             let snapshot = try JSONSerialization.jsonObject(with: data) as? [String: Any]
             let records = snapshot?["records"] as? [[String: Any]] ?? []
             deleted = records.contains {
-                ($0["payload"] as? [String: Any])?["title"] as? String == task && $0["deleted"] as? Bool == true
+                $0["id"] as? String == savedRecordId && $0["deleted"] as? Bool == true
             }
             if deleted { break }
             try await Task.sleep(for: .milliseconds(500))
