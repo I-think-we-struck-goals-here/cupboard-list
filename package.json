@@ -6,16 +6,18 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test"
+    "test": "node --test",
+    "test:preview": "node scripts/verify-cupboard-preview.mjs"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "devDependencies": {
+    "@electric-sql/pglite": "^0.5.5",
     "vite": "^7.3.1"
   },
   "dependencies": {
-    "@vercel/blob": "2.6.1"
+    "@neondatabase/serverless": "^1.1.0"
   }
 }
